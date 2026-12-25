@@ -108,6 +108,21 @@ pub fn process_image_inner<R: Runtime>(
         };
     }
 
+    if !crate::output_ext::is_allowed_output_path(&out_path) {
+        let err_msg = format!(
+            "Output extension not allowed (use one of: {}): {}",
+            crate::output_ext::ALLOWED_OUTPUT_EXTENSIONS.join(", "),
+            out_path
+        );
+        error!("{}", err_msg);
+        emit("failed", false, Some(err_msg.clone()));
+        return ProcessResult {
+            success: false,
+            path: out_path,
+            error: Some(err_msg),
+        };
+    }
+
     emit("decoding", true, None);
     let path_lc = path.to_lowercase();
     let img_res = if path_lc.ends_with(".arw") || 
